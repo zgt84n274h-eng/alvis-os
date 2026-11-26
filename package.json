@@ -1,0 +1,29 @@
+{
+  "name": "alvis-os",
+  "version": "1.0.0",
+  "description": "Personal Knowledge & Study System",
+  "scripts": {
+    "test": "node scripts/test.mjs",
+    "dev": "python3 scripts/serve.py",
+    "build": "node scripts/build.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zgt84n274h-eng/alvis-os.git"
+  },
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/zgt84n274h-eng/alvis-os/issues"
+  },
+  "homepage": "https://github.com/zgt84n274h-eng/alvis-os#readme",
+  "dependencies": {
+    "dompurify": "^3.5.0",
+    "katex": "^0.19.1",
+    "lucide-static": "^1.81.0",
+    "marked": "^18.3.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1"
+  },
+  "private": true
+}
