@@ -16,7 +16,7 @@ import {
 let rows = [],
   page = "home",
   period = "日",
-  planDate = day(),
+  planDate = sessionStorage.getItem("alvis-plan-date") || day(),
   query = "",
   selectedPaper = "",
   menu = false;
@@ -506,7 +506,7 @@ function settingsPage() {
       .join("") +
     '</select></label><label class="field">考试日期<input type="date" id="exam" value="' +
     e(s.exam) +
-    '"></label></section><section class="card panel"><h2>数据备份与恢复</h2><p>备份包含本机记录和附件。恢复备份会替换当前数据。</p>' +
+    '"></label>' + act("保存考试日期","save-exam","","primary") + '</section><section class="card panel"><h2>数据备份与恢复</h2><p>备份包含本机记录和附件。恢复备份会替换当前数据。</p>' +
     act("导出备份", "export", "download") +
     " " +
     act("恢复备份", "import", "upload") +
@@ -789,6 +789,10 @@ async function action(a) {
       menu = !menu;
       render();
       break;
+    case "save-exam":
+      await saveExam(document.querySelector("#exam").value);
+      notify("考试日期已保存");
+      break;
     case "go":
       go(id);
       break;
@@ -937,7 +941,14 @@ document.addEventListener("click", (ev) => {
   const b = ev.target.closest("[data-act]");
   if (b) action(b.dataset.act).catch((err) => notify(err.message));
 });
+async function saveExam(value) {
+  await update("settings", r => ({...r, id:"settings", type:"settings", exam:value}));
+  rows = await all();
+  channel.postMessage("update");
+  if(page !== "settings") render();
+}
 document.addEventListener("input", (ev) => {
+  if (ev.target.id === "exam") saveExam(ev.target.value).catch(err => notify(err.message));
   if (ev.target.id === "query") {
     query = ev.target.value;
     document.querySelector("#results").innerHTML = results();
@@ -946,7 +957,8 @@ document.addEventListener("input", (ev) => {
 document.addEventListener("change", async (ev) => {
   const el = ev.target;
   try {
-    if (["theme", "exam"].includes(el.id)) {
+    if (el.id === "exam") await saveExam(el.value);
+    if (el.id === "theme") {
       await update("settings", (r) => ({
         ...r,
         id: "settings",
@@ -957,6 +969,7 @@ document.addEventListener("change", async (ev) => {
     }
     if (el.id === "planDate" && el.value) {
       planDate = el.value;
+      sessionStorage.setItem("alvis-plan-date", planDate);
       render();
     }
     if (el.id === "paper") {

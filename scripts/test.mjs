@@ -132,6 +132,9 @@ try {
   await p.locator("#theme").selectOption("dark");
   await p.waitForSelector("html[data-theme=dark]");
   await p.locator("#exam").fill("2027-12-25");
+  await click("save-exam");
+  await pageBackAndReturn();
+  async function pageBackAndReturn(){await visit("home");assert.match(await p.locator(".hero-btn").innerText(),/2027-12-25/);await visit("settings");}
   await p.reload();
   assert.equal(await p.locator("#exam").inputValue(), "2027-12-25");
   const dl = p.waitForEvent("download");
